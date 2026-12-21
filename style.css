@@ -1,0 +1,156 @@
+/* Campus Canteen - Sky Blue Theme */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  line-height: 1.6;
+}
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #0284c7, #38bdf8, #7dd3fc);
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+header h1 {
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+header p {
+  font-size: 16px;
+  opacity: 0.95;
+}
+
+/* Navigation */
+nav {
+  background: #075985;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  position: sticky;
+  top: 0;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  background: #0284c7;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+nav a:hover {
+  background: #38bdf8;
+  color: #082f49;
+}
+
+/* Sections */
+section {
+  background: white;
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.15);
+  border-left: 6px solid #0284c7;
+}
+
+section h2 {
+  color: #0369a1;
+  margin-bottom: 12px;
+}
+
+section h3 {
+  color: #0284c7;
+  margin: 15px 0 8px 0;
+}
+
+/* Code Box */
+pre {
+  background: #082f49;
+  color: #e0f2fe;
+  padding: 15px;
+  border-radius: 10px;
+  overflow-x: auto;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+/* Buttons */
+button {
+  background: #0284c7;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 5px 5px 5px 0;
+}
+
+button:hover {
+  background: #38bdf8;
+  color: #082f49;
+  transform: scale(1.03);
+}
+
+/* Menu Items / Cart */
+.menu-item {
+  background: #f0f9ff;
+  border: 2px solid #bae6fd;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.menu-item h4 {
+  color: #0c4a6e;
+}
+
+.price {
+  color: #0284c7;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+#cart {
+  background: #e0f2fe;
+  border: 2px dashed #0284c7;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+input {
+  padding: 10px;
+  border: 2px solid #bae6fd;
+  border-radius: 8px;
+  width: 100%;
+  margin: 8px 0;
+}
+
+footer {
+  background: #075985;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 20px;
+}
