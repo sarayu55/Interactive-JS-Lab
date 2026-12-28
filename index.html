@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Campus Canteen Ordering System</title>
 <link rel="stylesheet" href="style.css">
+<!-- Library 1: Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<!-- Library 2: SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+<!-- Library 3: Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
 
-<header>
+<header class="animate__animated animate__fadeInDown">
   <h1>🍔 Campus Canteen Ordering System</h1>
-  <p>Welcome to RGUKT Canteen - Interactive JavaScript Lab</p>
+  <p>Welcome to RGUKT Canteen </p>
   <nav>
     <a href="#home">Home</a>
     <a href="#variables">Variables & Scope</a>
@@ -24,7 +30,7 @@
 </header>
 
 <!-- HOME -->
-<section id="home">
+<section id="home" class="animate__animated animate__fadeInUp">
   <h2>Home</h2>
   <p>Explore food items, add to cart, calculate bill with GST & discount, and place order.</p>
   <p id="welcomeMsg">Customer: <b id="customerNameDisplay">Guest</b></p>
@@ -36,9 +42,6 @@
 <section id="variables">
   <h2>1. JavaScript Variables & Scope</h2>
   <p><b>var</b> = function-scoped, <b>let</b> = block-scoped, <b>const</b> = block-scoped, cannot reassign.</p>
-  <pre>var canteenName = "Campus Canteen";
-let cartItems = 5;
-const gstRate = 5;</pre>
   <button onclick="exploreScope()">Explore Variable Scope</button>
   <p id="scopeOutput"></p>
 </section>
@@ -63,7 +66,7 @@ const gstRate = 5;</pre>
 
   <form id="orderForm">
     <input type="text" id="nameInput" placeholder="Enter your name" required>
-    <input type="number" id="quantity" placeholder="Quantity" value="1">
+    <input type="number" id="quantity" placeholder="Quantity" value="1" min="1">
     <button type="submit">Submit Form</button>
   </form>
   <p id="formOutput"></p>
@@ -109,11 +112,18 @@ const gstRate = 5;</pre>
     <p>Discount (10% if Total &gt; 200): -₹<span id="discount">0</span></p>
     <h3>Final Bill: ₹<span id="finalBill">0</span></h3>
   </div>
+
+  <!-- Chart.js Bill & Item Breakdown -->
+  <div class="chart-box">
+    <h3>📊 Cart & Bill Analytics</h3>
+    <canvas id="billChart" height="140"></canvas>
+  </div>
+
   <button onclick="placeOrder()" class="order-btn">Place Order</button>
   <p id="orderMsg"></p>
 </section>
 
-<footer><p>Campus Canteen | WT Lab Task 03</p></footer>
+<footer><p>Campus Canteen </p></footer>
 <button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
 </body>
 </html>

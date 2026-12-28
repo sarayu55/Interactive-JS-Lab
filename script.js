@@ -5,6 +5,7 @@ const GST_RATE = 5;                 // const - cannot reassign
 const DISCOUNT_RATE = 10;
 let cart = []; // {id,name,price,qty}
 let customerName = "Guest";
+let billChart = null; // Chart.js instance
 
 // Menu Data
 const menu = [
@@ -15,9 +16,64 @@ const menu = [
   {id:5, name:"Fresh Juice", price:40, emoji:"🧃"},
 ];
 
+// ===== LIBRARY HELPER: Animate.css =====
+function animateElement(el, animationName) {
+  if (!el || typeof el.classList === "undefined") return;
+  const fullClass = `animate__${animationName}`;
+  el.classList.remove("animate__animated", fullClass);
+  void el.offsetWidth; // reflow trigger
+  el.classList.add("animate__animated", fullClass);
+  el.addEventListener("animationend", () => {
+    el.classList.remove("animate__animated", fullClass);
+  }, { once: true });
+}
+
+// ===== LIBRARY HELPER: Chart.js =====
+function initOrUpdateChart(total, gst, discount, finalBill) {
+  const canvas = document.getElementById("billChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const labels = cart.length
+    ? [...cart.map(item => item.name), "GST (5%)", "Discount", "Final Bill"]
+    : ["Total", "GST (5%)", "Discount", "Final Bill"];
+
+  const values = cart.length
+    ? [
+        ...cart.map(item => calculateTotal(item.price, item.qty)),
+        Number(gst.toFixed(2)),
+        Number(discount.toFixed(2)),
+        Number(finalBill.toFixed(2))
+      ]
+    : [total, Number(gst.toFixed(2)), Number(discount.toFixed(2)), Number(finalBill.toFixed(2))];
+
+  if (!billChart) {
+    billChart = new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          label: "Amount (₹)",
+          data: values,
+          backgroundColor: "#0284c7",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  } else {
+    billChart.data.labels = labels;
+    billChart.data.datasets[0].data = values;
+    billChart.update();
+  }
+}
+
 // ===== IIFE - Runs on load =====
 (function(){
-  console.log("Canteen Application Initialized");
+  console.log("Canteen Application Initialized (Extension)");
 })();
 
 // ===== MODULE 1: SCOPE =====
@@ -32,28 +88,24 @@ function exploreScope(){
     output += `Inside Block: ${blockLet} | ${blockConst}<br>`;
     console.log(blockLet, blockConst);
   }
-  // console.log(blockLet); // Error - block scoped, uncomment to see error
-  document.getElementById("scopeOutput").innerHTML = output;
+  const outEl = document.getElementById("scopeOutput");
+  outEl.innerHTML = output;
+  animateElement(outEl, "fadeIn");
   console.log("Scope Explored", canteenName, GST_RATE);
 }
 
 // ===== MODULE 2: FUNCTIONS =====
-// A. Function Declaration
 function calculateTotal(price, quantity){
   return price * quantity;
 }
-// B. Function Expression - GST
 const calculateGST = function(amount){
   return (amount * GST_RATE) / 100;
 };
-// C. Arrow Function - Discount
 const calculateDiscount = (amount) => amount > 200 ? (amount * DISCOUNT_RATE)/100 : 0;
-// D. Function without Parameters
 function welcome(){
   console.log("Welcome to RGUKT Canteen");
   return "Welcome to RGUKT Canteen";
 }
-// E. Function with Parameters + Return
 function addToCartDemo(item, quantity){
   return `${quantity} x ${item} added`;
 }
@@ -63,21 +115,34 @@ function testFunctions(){
   let r3 = calculateDiscount(300);
   let r4 = welcome();
   let r5 = addToCartDemo("Biryani",2);
-  document.getElementById("functionOutput").innerHTML =
+  const outEl = document.getElementById("functionOutput");
+  outEl.innerHTML =
     `Declaration calculateTotal(100,2)= ₹${r1}<br>
      Expression GST on 200 = ₹${r2}<br>
      Arrow Discount on 300 = ₹${r3}<br>
      No-Param: ${r4}<br>With-Param: ${r5}`;
+  animateElement(outEl, "pulse");
   console.log(r1,r2,r3,r4,r5);
 }
 
 // ===== MODULE 3 & 4: EVENTS =====
-function showMessage(){ // Inline Event
-  document.getElementById("inlineMsg").innerText = "Hello! Inline onclick worked 🎉";
+function showMessage(){
+  const msgEl = document.getElementById("inlineMsg");
+  msgEl.innerText = "Hello! Inline onclick worked 🎉";
+  animateElement(msgEl, "bounceIn");
 }
 function testMouseEvents(){
-  alert("Mouse Events: Click, Double-Click, MouseOver, MouseOut - Try on yellow box!");
+  if (typeof Swal !== "undefined") {
+    Swal.fire({
+      icon: "info",
+      title: "Mouse Events",
+      text: "Try Click, Double-Click, MouseOver, and MouseOut on the yellow box!"
+    });
+  } else {
+    alert("Mouse Events: Click, Double-Click, MouseOver, MouseOut - Try on yellow box!");
+  }
 }
+
 document.addEventListener("DOMContentLoaded", function(){
   console.log("Page is ready - DOMContentLoaded");
   displayMenu(menu);
@@ -87,7 +152,10 @@ document.addEventListener("DOMContentLoaded", function(){
   const box = document.getElementById("mouseBox");
   box.addEventListener("mouseover", ()=> document.getElementById("mouseOutput").innerText = "Mouse Over: Entered box");
   box.addEventListener("mouseout", ()=> document.getElementById("mouseOutput").innerText = "Mouse Out: Left box");
-  box.addEventListener("click", ()=> document.getElementById("mouseOutput").innerText = "Click Event Fired!");
+  box.addEventListener("click", ()=> {
+    document.getElementById("mouseOutput").innerText = "Click Event Fired!";
+    animateElement(box, "rubberBand");
+  });
   box.addEventListener("dblclick", ()=> document.getElementById("mouseOutput").innerText = "Double Click Event Fired!");
 
   // Keyboard Events
@@ -96,7 +164,7 @@ document.addEventListener("DOMContentLoaded", function(){
     console.log("KeyDown:", e.key);
   });
 
-  // Form Events - focus, blur, submit
+  // Form Events
   const nameInput = document.getElementById("nameInput");
   nameInput.addEventListener("focus", ()=> document.getElementById("formOutput").innerText = "Focus: Typing name...");
   nameInput.addEventListener("blur", ()=> document.getElementById("formOutput").innerText = "Blur: Left name field");
@@ -130,7 +198,9 @@ document.addEventListener("DOMContentLoaded", function(){
   // Custom Event - Cart Update
   document.addEventListener("cartUpdated", (e)=>{
     console.log("Custom Event: Cart Updated", e.detail);
-    document.getElementById("orderMsg").innerText = `Cart updated! Total items: ${e.detail.count}`;
+    const orderMsg = document.getElementById("orderMsg");
+    orderMsg.innerText = `Cart updated! Total items: ${e.detail.count}`;
+    animateElement(orderMsg, "flash");
   });
 });
 
@@ -142,7 +212,6 @@ window.addEventListener("scroll", ()=>{
 
 // Event Triggers
 function autoTrigger(){
-  // Programmatically trigger click()
   document.getElementById("triggerBtn").click();
   document.getElementById("triggerOutput").innerText += " | Auto click() Triggered!";
 }
@@ -152,14 +221,45 @@ function fireCustomEvent(){
   document.getElementById("triggerOutput").innerText = "Custom Event 'cartUpdated' Fired! Check Console.";
 }
 
-// ===== MODULE 5: POPUPS =====
-function showAlert(){ alert("Order Placed Successfully! 🎉"); }
-function confirmOrderDemo(){
-  let ok = confirm("Do you want to place this order?");
+// ===== MODULE 5: POPUPS (SweetAlert2 with native fallback) =====
+function showAlert(){
+  if (typeof Swal !== "undefined") {
+    Swal.fire({ icon: "success", title: "Order Alert", text: "Order Placed Successfully! 🎉" });
+  } else {
+    alert("Order Placed Successfully! 🎉");
+  }
+}
+
+async function confirmOrderDemo(){
+  let ok = false;
+  if (typeof Swal !== "undefined") {
+    const res = await Swal.fire({
+      title: "Confirm Order?",
+      text: "Do you want to place this order?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, confirm"
+    });
+    ok = res.isConfirmed;
+  } else {
+    ok = confirm("Do you want to place this order?");
+  }
   document.getElementById("popupOutput").innerText = ok ? "Confirmed ✅" : "Cancelled ❌";
 }
-function askCustomerName(){
-  let name = prompt("Enter your name:", "Ramya");
+
+async function askCustomerName(){
+  let name = null;
+  if (typeof Swal !== "undefined") {
+    const res = await Swal.fire({
+      title: "Enter your name",
+      input: "text",
+      inputValue: "Ramya",
+      showCancelButton: true
+    });
+    name = res.isConfirmed ? res.value : null;
+  } else {
+    name = prompt("Enter your name:", "Ramya");
+  }
   if(name){
     customerName = name;
     document.getElementById("customerNameDisplay").innerText = name;
@@ -170,33 +270,39 @@ function askCustomerName(){
 // ===== MINI APP: MENU & CART =====
 function displayMenu(items){
   document.getElementById("menuContainer").innerHTML = items.map(item => `
-    <div class="card">
+    <div class="card animate__animated animate__fadeIn">
       <div style="font-size:40px">${item.emoji}</div>
       <h3>${item.name}</h3><p>₹${item.price}</p>
-      <button onclick="addToCart(${item.id})">Add to Cart</button>
+      <button onclick="addToCart(${item.id}, this)">Add to Cart</button>
     </div>`).join("");
 }
-function addToCart(id){
+
+function addToCart(id, btnEl){
   let item = menu.find(i => i.id === id);
   let found = cart.find(i => i.id === id);
   if(found) found.qty++;
   else cart.push({...item, qty:1});
   cartCount++;
+  if (btnEl) animateElement(btnEl.closest(".card"), "pulse");
   updateCart();
-  // Fire Custom Event
   document.dispatchEvent(new CustomEvent("cartUpdated", {detail:{count: cartCount}}));
 }
+
 function changeQty(id, delta){
   let item = cart.find(i => i.id === id);
   if(!item) return;
   item.qty += delta;
   if(item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
   updateCart();
 }
+
 function removeItem(id){
   cart = cart.filter(i => i.id !== id);
+  cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
   updateCart();
 }
+
 function updateCart(){
   let body = document.getElementById("cartBody");
   body.innerHTML = cart.map(item => `
@@ -215,15 +321,56 @@ function updateCart(){
   document.getElementById("gst").innerText = gst.toFixed(2);
   document.getElementById("discount").innerText = discount.toFixed(2);
   document.getElementById("finalBill").innerText = final.toFixed(2);
+  initOrUpdateChart(total, gst, discount, final);
 }
-function placeOrder(){
-  if(cart.length === 0){ alert("Cart is empty! Add items first."); return; }
-  if(!confirm("Confirm your order? Total: ₹" + document.getElementById("finalBill").innerText)) return;
-  let name = prompt("Enter your name for order:", customerName);
-  if(!name) return;
+
+async function placeOrder(){
+  if(cart.length === 0){
+    if (typeof Swal !== "undefined") Swal.fire("Cart is empty", "Add items first.", "warning");
+    else alert("Cart is empty! Add items first.");
+    return;
+  }
+  const finalBillText = document.getElementById("finalBill").innerText;
+  let confirmed = false;
+
+  if (typeof Swal !== "undefined") {
+    const res = await Swal.fire({
+      title: "Confirm your order?",
+      text: `Total: ₹${finalBillText}`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Place Order"
+    });
+    confirmed = res.isConfirmed;
+  } else {
+    confirmed = confirm("Confirm your order? Total: ₹" + finalBillText);
+  }
+  if(!confirmed) return;
+
+  let name = customerName;
+  if (typeof Swal !== "undefined") {
+    const nameRes = await Swal.fire({
+      title: "Enter your name for order",
+      input: "text",
+      inputValue: customerName,
+      showCancelButton: true
+    });
+    if (!nameRes.isConfirmed || !nameRes.value) return;
+    name = nameRes.value;
+  } else {
+    name = prompt("Enter your name for order:", customerName);
+    if(!name) return;
+  }
+
   customerName = name;
   document.getElementById("customerNameDisplay").innerText = name;
-  alert(`Thank you ${name}! Order Placed Successfully! Final Bill: ₹${document.getElementById("finalBill").innerText}`);
-  document.getElementById("orderMsg").innerText = `Order placed for ${name} ✅`;
+  if (typeof Swal !== "undefined") {
+    await Swal.fire("Thank you!", `${name}, Order Placed Successfully! Final Bill: ₹${finalBillText}`, "success");
+  } else {
+    alert(`Thank you ${name}! Order Placed Successfully! Final Bill: ₹${finalBillText}`);
+  }
+  const orderMsg = document.getElementById("orderMsg");
+  orderMsg.innerText = `Order placed for ${name} ✅`;
+  animateElement(orderMsg, "tada");
   cart = []; cartCount = 0; updateCart();
 }

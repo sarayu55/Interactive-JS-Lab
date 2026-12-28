@@ -41,6 +41,7 @@ nav {
   padding: 12px;
   position: sticky;
   top: 0;
+  z-index: 100;
 }
 
 nav a {
@@ -51,6 +52,7 @@ nav a {
   border-radius: 20px;
   font-size: 14px;
   font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 nav a:hover {
@@ -90,6 +92,19 @@ pre {
   font-size: 14px;
 }
 
+/* Mouse Box */
+.mouse-box {
+  background: #fef9c3;
+  border: 2px dashed #eab308;
+  color: #713f12;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
 /* Buttons */
 button {
   background: #0284c7;
@@ -101,6 +116,7 @@ button {
   font-size: 14px;
   font-weight: 600;
   margin: 5px 5px 5px 0;
+  transition: transform 0.15s ease, background 0.2s ease;
 }
 
 button:hover {
@@ -109,34 +125,54 @@ button:hover {
   transform: scale(1.03);
 }
 
-/* Menu Items / Cart */
-.menu-item {
+/* Menu Grid & Cards */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.card {
   background: #f0f9ff;
   border: 2px solid #bae6fd;
-  padding: 15px;
   border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+/* Cart Table & Bill */
+table {
+  width: 100%;
+  border-collapse: collapse;
   margin: 10px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
-.menu-item h4 {
-  color: #0c4a6e;
+th, td {
+  border-bottom: 1px solid #bae6fd;
+  padding: 10px;
+  text-align: left;
 }
 
-.price {
-  color: #0284c7;
-  font-weight: bold;
-  font-size: 18px;
+th {
+  background: #f0f9ff;
+  color: #0369a1;
 }
 
-#cart {
+.bill {
   background: #e0f2fe;
   border: 2px dashed #0284c7;
   padding: 15px;
   border-radius: 12px;
   margin-top: 15px;
+}
+
+.chart-box {
+  background: #f8fafc;
+  border: 1px solid #bae6fd;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 16px 0;
 }
 
 input {
@@ -145,6 +181,14 @@ input {
   border-radius: 8px;
   width: 100%;
   margin: 8px 0;
+}
+
+#backTop {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: none;
+  z-index: 200;
 }
 
 footer {
